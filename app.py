@@ -489,9 +489,9 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     txt((xs[5]+xs[6])/2, table_top+3.1*mm, "Subject Teacher", 10.5, True, "center")
     for j, label in enumerate(["CW","Exam","Total"], start=1):
         txt((xs[j]+xs[j+1])/2, table_top+header1+1.5*mm, label, 9.5, True, "center")
-    txt((xs[1]+xs[2])/2, table_top+header1+4.0*mm, f"{cw_weight:g}", 9, True, "center", colors.green)
-    txt((xs[2]+xs[3])/2, table_top+header1+4.0*mm, f"{exam_weight:g}", 9, True, "center", colors.blue)
-    txt((xs[3]+xs[4])/2, table_top+header1+4.0*mm, "100", 9, True, "center", colors.darkred)
+    txt((xs[1]+xs[2])/2, table_top+header1+7.0*mm, f"{cw_weight:g}", 9, True, "center", colors.green)
+    txt((xs[2]+xs[3])/2, table_top+header1+7.0*mm, f"{exam_weight:g}", 9, True, "center", colors.blue)
+    txt((xs[3]+xs[4])/2, table_top+header1+7.0*mm, "100", 9, True, "center", colors.darkred)
 
 
     for r, subject in enumerate(report_subjects):
@@ -576,6 +576,15 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     txt(left+3*width/8, remarks_top+16.2*mm, teacher_name or "", 8, False, "center")
     txt(left+5*width/8, remarks_top+16.2*mm, principal_remark or default_remark, 9, False, "center")
     txt(left+7*width/8, remarks_top+16.2*mm, principal_name or "", 8, False, "center")
+
+    # Underlines for teacher and principal remarks and signatures.
+    underline_y = remarks_top + 20.5*mm
+    inset = 4*mm
+
+    for i in range(4):
+        cell_left = left + (width/4)*i
+        cell_right = left + (width/4)*(i+1)
+        line(cell_left+inset, underline_y, cell_right-inset, underline_y, 0.6)
 
     # Bottom: behavioural assessment on left; profiles and important dates on right.
     bottom_top=remarks_top+remarks_h+2.0*mm
