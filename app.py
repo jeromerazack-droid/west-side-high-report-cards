@@ -611,18 +611,25 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
         txt(right_x+right_w*0.24, row_top+1.3*mm, rating, 10.5, True, "center")
         txt(right_x+right_w*0.50+1*mm, row_top+1.3*mm, RATING_LABELS[rating], 10.5)
 
-    # Important dates box; blank by default rather than hard-coding dates from the sample year.
-    dates_top=prof_top+35*mm
-    dates_h=16*mm
+    # Important dates box: separate School Closure and School Resumes into distinct rows.
+    dates_top = prof_top + 35*mm
+    dates_h = 19*mm  # Increased box height while keeping the existing font size.
     rect(right_x, dates_top, right_w, dates_h)
     line(right_x, dates_top+5*mm, right_x+right_w, dates_top+5*mm)
-    line(right_x, dates_top+9.5*mm, right_x+right_w, dates_top+9.5*mm)
-    line(right_x+right_w*0.62, dates_top+5*mm, right_x+right_w*0.62, dates_top+dates_h)
+    line(right_x, dates_top+12*mm, right_x+right_w, dates_top+12*mm)
+    line(right_x+right_w*0.62, dates_top+5*mm,
+         right_x+right_w*0.62, dates_top+dates_h)
     txt(right_x+right_w/2, dates_top+1.2*mm, "Important Dates", 11, True, "center")
-    txt(right_x+1*mm, dates_top+11.5*mm, "School Closure", 10.5)
-    txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_closure_date or "", 10.5)
-    txt(right_x+1*mm, dates_top+11.5*mm, "School Resumes", 10.5)
-    txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_resumes_date or "", 10.5)
+
+    # First row: School Closure
+    txt(right_x+1*mm, dates_top+6.3*mm, "School Closure", 10.5)
+    txt(right_x+right_w*0.62+1*mm, dates_top+6.3*mm,
+        school_closure_date or "", 10.5)
+
+    # Second row: School Resumes
+    txt(right_x+1*mm, dates_top+13.3*mm, "School Resumes", 10.5)
+    txt(right_x+right_w*0.62+1*mm, dates_top+13.3*mm,
+        school_resumes_date or "", 10.5)
 
     c.showPage()
     c.save()
