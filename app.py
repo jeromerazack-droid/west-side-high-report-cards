@@ -426,8 +426,8 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     txt(center_x, 34.0*mm, "Student Academic Report", 13, True, "center")
 
     # Academic year and term line.
-    txt(left+8*mm, 41.0*mm, f"Academic Year: {academic_year}", 9.5, True, "left", colors.HexColor("#D5A51C"))
-    txt(right-8*mm, 41.0*mm, term, 9.5, True, "right", colors.HexColor("#D5A51C"))
+    txt(left+8*mm, 41.0*mm, f"Academic Year: {academic_year}", 11, True, "left", colors.HexColor("#D5A51C"))
+    txt(right-8*mm, 41.0*mm, term, 11, True, "right", colors.HexColor("#D5A51C"))
 
     # Student identity panels.
     top = 47*mm
@@ -454,14 +454,14 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
         f"Position in class:  {'' if pd.isna(pos) else pos}"
     ]
     for i, value in enumerate(left_labels):
-        txt(left+1.2*mm, top+(i+0.5)*(23/4)*mm-1.2*mm, value, 10)
+        txt(left+1.2*mm, top+(i+0.5)*(23/4)*mm-1.2*mm, value, 11)
     right_labels = [
         f"Grade:  {school_class}",
         f"No. in class:  {class_size}",
         f"Class Average %:  {class_average:.2f}%" if pd.notna(class_average) else "Class Average %:"
     ]
     for i, value in enumerate(right_labels):
-        txt(left+left_w+gap+1.2*mm, top+(i+0.5)*(23/3)*mm-1.0*mm, value, 10)
+        txt(left+left_w+gap+1.2*mm, top+(i+0.5)*(23/3)*mm-1.0*mm, value, 11)
 
     # Marks table: same column order and proportions as supplied PDF.
     table_top = 74*mm
@@ -587,12 +587,12 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     rect(left, bottom_top, beh_w, beh_h)
     line(left, bottom_top+beh_row_h, left+beh_w, bottom_top+beh_row_h)
     line(left+beh_w-32*mm, bottom_top+beh_row_h, left+beh_w-32*mm, bottom_top+beh_h)
-    txt(left+beh_w/2, bottom_top+1.2*mm, "Behavioural Assessment", 10.5, True, "center")
+    txt(left+beh_w/2, bottom_top+1.2*mm, "Behavioural Assessment", 11, True, "center")
     for i, behaviour in enumerate(BEHAVIOURS):
         row_top=bottom_top+(i+1)*beh_row_h
         if i < len(BEHAVIOURS)-1:
             line(left, row_top+beh_row_h, left+beh_w, row_top+beh_row_h)
-        txt(left+1*mm, row_top+1.2*mm, behaviour, 9)
+        txt(left+1*mm, row_top+1.2*mm, behaviour, 10.5)
         val=student.get(behaviour)
         if pd.notna(val):
             txt(left+beh_w-16*mm, row_top+1.2*mm, str(val), 9, True, "center")
@@ -603,13 +603,13 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     rect(right_x, prof_top, right_w, prof_h*6)
     line(right_x, prof_top+prof_h, right_x+right_w, prof_top+prof_h)
     line(right_x+right_w*0.48, prof_top+prof_h, right_x+right_w*0.48, prof_top+prof_h*6)
-    txt(right_x+right_w/2, prof_top+1.2*mm, "Behavioural Assessment Profiles", 10, True, "center")
+    txt(right_x+right_w/2, prof_top+1.2*mm, "Behavioural Assessment Profiles", 11, True, "center")
     for i, rating in enumerate([5,4,3,2,1]):
         row_top=prof_top+(i+1)*prof_h
         if i < 4:
             line(right_x, row_top+prof_h, right_x+right_w, row_top+prof_h)
-        txt(right_x+right_w*0.24, row_top+1.3*mm, rating, 9, True, "center")
-        txt(right_x+right_w*0.50+1*mm, row_top+1.3*mm, RATING_LABELS[rating], 9)
+        txt(right_x+right_w*0.24, row_top+1.3*mm, rating, 10.5, True, "center")
+        txt(right_x+right_w*0.50+1*mm, row_top+1.3*mm, RATING_LABELS[rating], 10.5)
 
     # Important dates box; blank by default rather than hard-coding dates from the sample year.
     dates_top=prof_top+35*mm
@@ -618,11 +618,11 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     line(right_x, dates_top+5*mm, right_x+right_w, dates_top+5*mm)
     line(right_x, dates_top+9.5*mm, right_x+right_w, dates_top+9.5*mm)
     line(right_x+right_w*0.62, dates_top+5*mm, right_x+right_w*0.62, dates_top+dates_h)
-    txt(right_x+right_w/2, dates_top+1.2*mm, "Important Dates", 10, True, "center")
-    txt(right_x+1*mm, dates_top+6.2*mm, "School Closure", 9)
-    txt(right_x+right_w*0.62+1*mm, dates_top+6.2*mm, school_closure_date or "", 9)
-    txt(right_x+1*mm, dates_top+11.5*mm, "School Resumes", 9)
-    txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_resumes_date or "", 9)
+    txt(right_x+right_w/2, dates_top+1.2*mm, "Important Dates", 11, True, "center")
+    txt(right_x+1*mm, dates_top+6.2*mm, "School Closure", 10.5)
+    txt(right_x+right_w*0.62+1*mm, dates_top+6.2*mm, school_closure_date or "", 10.5)
+    txt(right_x+1*mm, dates_top+11.5*mm, "School Resumes", 10.5)
+    txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_resumes_date or "", 10.5)
 
     c.showPage()
     c.save()
