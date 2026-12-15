@@ -25,6 +25,21 @@ RATING_LABELS = {5: "Always", 4: "Often", 3: "Sometimes", 2: "Seldom", 1: "Never
 
 st.set_page_config(page_title="West Side High | Report Cards", page_icon="🎓", layout="wide")
 
+# Larger, clearer typography throughout the web application.
+st.markdown("""
+<style>
+html, body, [class*="st-"], [data-testid="stMarkdownContainer"] {
+    font-size: 18px;
+}
+[data-testid="stWidgetLabel"] p, label { font-size: 17px !important; }
+[data-testid="stDataFrame"] { font-size: 16px !important; }
+button, input, textarea, select { font-size: 17px !important; }
+h1 { font-size: 2.25rem !important; }
+h2 { font-size: 1.85rem !important; }
+h3 { font-size: 1.5rem !important; }
+</style>
+""", unsafe_allow_html=True)
+
 def get_comment(mark):
     if pd.isna(mark):
         return ""
@@ -368,7 +383,7 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
         else:
             c.rect(x, y_from_top(top+h), w, h, stroke=1, fill=0)
 
-    def txt(x, top, value, size=7, bold=False, align="left", color=colors.black):
+    def txt(x, top, value, size=8.5, bold=False, align="left", color=colors.black):
         c.setFillColor(color)
         c.setFont(bold_font if bold else regular_font, size)
         yy = y_from_top(top) - size*0.82
@@ -379,7 +394,7 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
         else:
             c.drawString(x, yy, str(value))
 
-    def fit_text(value, max_width, start=7, minimum=5):
+    def fit_text(value, max_width, start=8.5, minimum=6):
         value = str(value)
         size = start
         while size > minimum and c.stringWidth(value, regular_font, size) > max_width:
@@ -439,14 +454,14 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
         f"Position in class:  {'' if pd.isna(pos) else pos}"
     ]
     for i, value in enumerate(left_labels):
-        txt(left+1.2*mm, top+(i+0.5)*(23/4)*mm-1.2*mm, value, 9)
+        txt(left+1.2*mm, top+(i+0.5)*(23/4)*mm-1.2*mm, value, 10)
     right_labels = [
         f"Grade:  {school_class}",
         f"No. in class:  {class_size}",
         f"Class Average %:  {class_average:.2f}%" if pd.notna(class_average) else "Class Average %:"
     ]
     for i, value in enumerate(right_labels):
-        txt(left+left_w+gap+1.2*mm, top+(i+0.5)*(23/3)*mm-1.0*mm, value, 9)
+        txt(left+left_w+gap+1.2*mm, top+(i+0.5)*(23/3)*mm-1.0*mm, value, 10)
 
     # Marks table: same column order and proportions as supplied PDF.
     table_top = 74*mm
@@ -468,15 +483,15 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     line(xs[1], table_top+header1, xs[4], table_top+header1)
     line(left, table_top+header_h, right, table_top+header_h)
     # header labels
-    txt((xs[0]+xs[1])/2, table_top+2.0*mm, "Subjects", 9.5, True, "center")
-    txt((xs[1]+xs[4])/2, table_top+1.1*mm, "Marks", 10, True, "center")
-    txt((xs[4]+xs[5])/2, table_top+3.1*mm, "Comment", 9.5, True, "center")
-    txt((xs[5]+xs[6])/2, table_top+3.1*mm, "Subject Teacher", 9.5, True, "center")
+    txt((xs[0]+xs[1])/2, table_top+2.0*mm, "Subjects", 10.5, True, "center")
+    txt((xs[1]+xs[4])/2, table_top+1.1*mm, "Marks", 11, True, "center")
+    txt((xs[4]+xs[5])/2, table_top+3.1*mm, "Comment", 10.5, True, "center")
+    txt((xs[5]+xs[6])/2, table_top+3.1*mm, "Subject Teacher", 10.5, True, "center")
     for j, label in enumerate(["CW","Exam","Total"], start=1):
-        txt((xs[j]+xs[j+1])/2, table_top+header1+1.5*mm, label, 8.7, True, "center")
-    txt((xs[1]+xs[2])/2, table_top+header1+4.0*mm, f"{cw_weight:g}", 8.5, True, "center", colors.green)
-    txt((xs[2]+xs[3])/2, table_top+header1+4.0*mm, f"{exam_weight:g}", 8.5, True, "center", colors.blue)
-    txt((xs[3]+xs[4])/2, table_top+header1+4.0*mm, "100", 8.5, True, "center", colors.red)
+        txt((xs[j]+xs[j+1])/2, table_top+header1+1.5*mm, label, 9.5, True, "center")
+    txt((xs[1]+xs[2])/2, table_top+header1+4.0*mm, f"{cw_weight:g}", 9, True, "center", colors.green)
+    txt((xs[2]+xs[3])/2, table_top+header1+4.0*mm, f"{exam_weight:g}", 9, True, "center", colors.blue)
+    txt((xs[3]+xs[4])/2, table_top+header1+4.0*mm, "100", 9, True, "center", colors.darkred)
 
 
     for r, subject in enumerate(report_subjects):
@@ -516,16 +531,19 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
             ""
         ]
 
-        txt(xs[0] + 1.0*mm, row_top + 1.25*mm, vals[0], 10)
+        txt(xs[0] + 1.0*mm, row_top + 1.25*mm, vals[0], 11)
 
+        mark_colors = {1: colors.green, 2: colors.blue, 3: colors.darkred}
         for j in range(1, 6):
+            is_mark_value = j in (1, 2, 3)
             txt(
                 (xs[j] + xs[j+1])/2,
-                row_top + 1.25*mm,
+                row_top + 1.0*mm,
                 vals[j],
-                10,
-                False,
-                "center"
+                11 if is_mark_value else 10,
+                is_mark_value,
+                "center",
+                mark_colors.get(j, colors.black)
             )
 
     # Total and percentage summary rows.
@@ -534,8 +552,8 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     txt(left+1*mm, summary_top+1.25*mm, "Total", 11, True)
     total_marks=student.get("TOTAL_MARKS")
     txt((xs[3]+xs[4])/2, summary_top+1.25*mm, "" if pd.isna(total_marks) else f"{float(total_marks):.1f}", 10, True, "center")
-    txt(left+1*mm, summary_top+body_h+1.25*mm, "Percentage", 8.5, True)
-    txt((xs[3]+xs[4])/2, summary_top+body_h+1.25*mm, avg_text, 9, True, "center")
+    txt(left+1*mm, summary_top+body_h+1.0*mm, "Percentage", 10, True)
+    txt((xs[3]+xs[4])/2, summary_top+body_h+1.0*mm, avg_text, 10, True, "center")
 
     # Remarks and signature table.
     remarks_top=table_top+table_h+3.5*mm
@@ -546,18 +564,18 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     line(left+width/2, remarks_top+5*mm, left+width/2, remarks_top+remarks_h)
     line(left+width/4, remarks_top+10*mm, left+width/4, remarks_top+remarks_h)
     line(left+3*width/4, remarks_top+10*mm, left+3*width/4, remarks_top+remarks_h)
-    txt(page_w/2, remarks_top+1.4*mm, "Remarks and Signature", 9, True, "center")
-    txt(left+width/4, remarks_top+6.2*mm, "Class Teacher", 8.5, True, "center")
-    txt(left+3*width/4, remarks_top+6.2*mm, "Principal", 8.5, True, "center")
-    txt(left+width/8, remarks_top+11.2*mm, "Remark", 8, True, "center")
-    txt(left+3*width/8, remarks_top+11.2*mm, "Signature", 8, True, "center")
-    txt(left+5*width/8, remarks_top+11.2*mm, "Remark", 8, True, "center")
-    txt(left+7*width/8, remarks_top+11.2*mm, "Signature", 8, True, "center")
+    txt(page_w/2, remarks_top+1.4*mm, "Remarks and Signature", 11, True, "center")
+    txt(left+width/4, remarks_top+6.2*mm, "Class Teacher", 10, True, "center")
+    txt(left+3*width/4, remarks_top+6.2*mm, "Principal", 10, True, "center")
+    txt(left+width/8, remarks_top+11.2*mm, "Remark", 9.5, True, "center")
+    txt(left+3*width/8, remarks_top+11.2*mm, "Signature", 9.5, True, "center")
+    txt(left+5*width/8, remarks_top+11.2*mm, "Remark", 9.5, True, "center")
+    txt(left+7*width/8, remarks_top+11.2*mm, "Signature", 9.5, True, "center")
     default_remark=get_comment(avg) if pd.notna(avg) else ""
-    txt(left+width/8, remarks_top+16.2*mm, teacher_remark or default_remark, 8, False, "center")
-    txt(left+3*width/8, remarks_top+16.2*mm, teacher_name or "", 6.5, False, "center")
-    txt(left+5*width/8, remarks_top+16.2*mm, principal_remark or default_remark, 8, False, "center")
-    txt(left+7*width/8, remarks_top+16.2*mm, principal_name or "", 6.5, False, "center")
+    txt(left+width/8, remarks_top+16.2*mm, teacher_remark or default_remark, 9, False, "center")
+    txt(left+3*width/8, remarks_top+16.2*mm, teacher_name or "", 8, False, "center")
+    txt(left+5*width/8, remarks_top+16.2*mm, principal_remark or default_remark, 9, False, "center")
+    txt(left+7*width/8, remarks_top+16.2*mm, principal_name or "", 8, False, "center")
 
     # Bottom: behavioural assessment on left; profiles and important dates on right.
     bottom_top=remarks_top+remarks_h+2.0*mm
@@ -569,15 +587,15 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     rect(left, bottom_top, beh_w, beh_h)
     line(left, bottom_top+beh_row_h, left+beh_w, bottom_top+beh_row_h)
     line(left+beh_w-32*mm, bottom_top+beh_row_h, left+beh_w-32*mm, bottom_top+beh_h)
-    txt(left+beh_w/2, bottom_top+1.2*mm, "Behavioural Assessment", 9, True, "center")
+    txt(left+beh_w/2, bottom_top+1.2*mm, "Behavioural Assessment", 10.5, True, "center")
     for i, behaviour in enumerate(BEHAVIOURS):
         row_top=bottom_top+(i+1)*beh_row_h
         if i < len(BEHAVIOURS)-1:
             line(left, row_top+beh_row_h, left+beh_w, row_top+beh_row_h)
-        txt(left+1*mm, row_top+1.2*mm, behaviour, 8)
+        txt(left+1*mm, row_top+1.2*mm, behaviour, 9)
         val=student.get(behaviour)
         if pd.notna(val):
-            txt(left+beh_w-16*mm, row_top+1.2*mm, str(val), 8, False, "center")
+            txt(left+beh_w-16*mm, row_top+1.2*mm, str(val), 9, True, "center")
 
     # Behaviour profile key.
     prof_top=bottom_top
@@ -585,13 +603,13 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     rect(right_x, prof_top, right_w, prof_h*6)
     line(right_x, prof_top+prof_h, right_x+right_w, prof_top+prof_h)
     line(right_x+right_w*0.48, prof_top+prof_h, right_x+right_w*0.48, prof_top+prof_h*6)
-    txt(right_x+right_w/2, prof_top+1.2*mm, "Behavioural Assessment Profiles", 8.8, True, "center")
+    txt(right_x+right_w/2, prof_top+1.2*mm, "Behavioural Assessment Profiles", 10, True, "center")
     for i, rating in enumerate([5,4,3,2,1]):
         row_top=prof_top+(i+1)*prof_h
         if i < 4:
             line(right_x, row_top+prof_h, right_x+right_w, row_top+prof_h)
-        txt(right_x+right_w*0.24, row_top+1.3*mm, rating, 8, False, "center")
-        txt(right_x+right_w*0.50+1*mm, row_top+1.3*mm, RATING_LABELS[rating], 8)
+        txt(right_x+right_w*0.24, row_top+1.3*mm, rating, 9, True, "center")
+        txt(right_x+right_w*0.50+1*mm, row_top+1.3*mm, RATING_LABELS[rating], 9)
 
     # Important dates box; blank by default rather than hard-coding dates from the sample year.
     dates_top=prof_top+35*mm
@@ -600,11 +618,11 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     line(right_x, dates_top+5*mm, right_x+right_w, dates_top+5*mm)
     line(right_x, dates_top+9.5*mm, right_x+right_w, dates_top+9.5*mm)
     line(right_x+right_w*0.62, dates_top+5*mm, right_x+right_w*0.62, dates_top+dates_h)
-    txt(right_x+right_w/2, dates_top+1.2*mm, "Important Dates", 8.8, True, "center")
-    txt(right_x+1*mm, dates_top+6.2*mm, "School Closure", 8)
-    txt(right_x+right_w*0.62+1*mm, dates_top+6.2*mm, school_closure_date or "", 8)
-    txt(right_x+1*mm, dates_top+11.5*mm, "School Resumes", 8)
-    txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_resumes_date or "", 8)
+    txt(right_x+right_w/2, dates_top+1.2*mm, "Important Dates", 10, True, "center")
+    txt(right_x+1*mm, dates_top+6.2*mm, "School Closure", 9)
+    txt(right_x+right_w*0.62+1*mm, dates_top+6.2*mm, school_closure_date or "", 9)
+    txt(right_x+1*mm, dates_top+11.5*mm, "School Resumes", 9)
+    txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_resumes_date or "", 9)
 
     c.showPage()
     c.save()
