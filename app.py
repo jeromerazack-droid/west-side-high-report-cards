@@ -342,7 +342,7 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
             visible_subjects.append(subject)
     report_subjects = visible_subjects
     from reportlab.pdfgen import canvas
-    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.pagesizes import legal
     from reportlab.lib import colors
     from reportlab.lib.units import mm
     from reportlab.lib.utils import ImageReader
@@ -361,8 +361,8 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
         regular_font, bold_font = "Times-Roman", "Times-Bold"
 
     buff = io.BytesIO()
-    page_w, page_h = letter  # US Letter portrait: 8.5 × 11 inches
-    c = canvas.Canvas(buff, pagesize=letter)
+    page_w, page_h = legal  # US Legal portrait: 8.5 × 14 inches
+    c = canvas.Canvas(buff, pagesize=legal)
     left, right = 8*mm, page_w-8*mm
     width = right-left
 
