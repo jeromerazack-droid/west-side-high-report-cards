@@ -619,8 +619,8 @@ def make_report_pdf(student, subject_map, school_class, class_size, class_averag
     line(right_x, dates_top+9.5*mm, right_x+right_w, dates_top+9.5*mm)
     line(right_x+right_w*0.62, dates_top+5*mm, right_x+right_w*0.62, dates_top+dates_h)
     txt(right_x+right_w/2, dates_top+1.2*mm, "Important Dates", 11, True, "center")
-    txt(right_x+1*mm, dates_top+6.2*mm, "School Closure", 10.5)
-    txt(right_x+right_w*0.62+1*mm, dates_top+6.2*mm, school_closure_date or "", 10.5)
+    txt(right_x+1*mm, dates_top+11.5*mm, "School Closure", 10.5)
+    txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_closure_date or "", 10.5)
     txt(right_x+1*mm, dates_top+11.5*mm, "School Resumes", 10.5)
     txt(right_x+right_w*0.62+1*mm, dates_top+11.5*mm, school_resumes_date or "", 10.5)
 
