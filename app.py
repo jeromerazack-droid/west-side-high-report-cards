@@ -1,6 +1,7 @@
 
 import io
 import re
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -686,6 +687,85 @@ with tab_upload:
                 st.dataframe(raw_preview.iloc[:6, :min(16, raw_preview.shape[1])],
                              use_container_width=True, hide_index=True)
                 st.info("Coursework, examination marks and subject totals are imported as recorded. Where the worksheet contains class total, percentage and rank columns, those recorded values are retained.")
+
+                st.markdown("### Export report cards for the whole school")
+                st.write(
+                    "This creates one ZIP file with a separate folder for each grade. "
+                    "Each student receives an individual PDF report card inside the correct grade folder."
+                )
+                if st.button(
+                    "Generate individual report cards for ALL grades (ZIP)",
+                    type="primary",
+                    disabled=(cw_weight + exam_weight != 100),
+                    key="generate_all_grade_zip"
+                ):
+                    try:
+                        zip_buffer = io.BytesIO()
+                        logo_bytes = logo_file.getvalue() if logo_file else None
+                        exported_count = 0
+                        with zipfile.ZipFile(zip_buffer, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                            for grade_sheet in available_grades:
+                                uploaded.seek(0)
+                                grade_data, grade_subject_map, grade_cw_max, grade_exam_max, _ = import_west_side_log(
+                                    uploaded, cw_weight, exam_weight, grade_sheet
+                                )
+                                grade_students = process_marks(
+                                    grade_data, grade_subject_map, cw_weight, exam_weight,
+                                    grade_cw_max, grade_exam_max
+                                )
+                                grade_students = grade_students.copy()
+                                grade_students["AVERAGE_PERCENT"] = pd.to_numeric(
+                                    grade_students["AVERAGE_PERCENT"], errors="coerce"
+                                )
+                                grade_valid_avg = grade_students["AVERAGE_PERCENT"].dropna()
+                                grade_average = (
+                                    grade_valid_avg.mean() if len(grade_valid_avg) else float("nan")
+                                )
+                                grade_size = len(grade_students)
+                                grade_subjects = list(grade_subject_map.keys())
+                                used_names = set()
+
+                                for _, grade_student in grade_students.iterrows():
+                                    pdf_bytes = make_report_pdf(
+                                        grade_student, grade_subject_map, grade_sheet,
+                                        grade_size, grade_average, academic_year, term,
+                                        int(cw_weight), int(exam_weight), teacher_name,
+                                        principal_name, teacher_remark, principal_remark,
+                                        school_closure_date, school_resumes_date,
+                                        logo_bytes, report_subjects=grade_subjects
+                                    )
+                                    adm = str(grade_student.get("ADM NO", "") or "").strip()
+                                    first = str(grade_student.get("FIRST NAME", "") or "").strip()
+                                    surname = str(grade_student.get("SURNAME", "") or "").strip()
+                                    base_name = re.sub(
+                                        r"[^A-Za-z0-9_-]+", "_",
+                                        "_".join(part for part in [adm, surname, first] if part)
+                                    ).strip("_") or f"student_{exported_count + 1}"
+                                    filename = f"{base_name}.pdf"
+                                    suffix = 2
+                                    while filename.casefold() in used_names:
+                                        filename = f"{base_name}_{suffix}.pdf"
+                                        suffix += 1
+                                    used_names.add(filename.casefold())
+                                    zf.writestr(f"{grade_sheet}/{filename}", pdf_bytes)
+                                    exported_count += 1
+
+                        zip_buffer.seek(0)
+                        st.success(
+                            f"Prepared {exported_count} individual report cards across "
+                            f"{len(available_grades)} grade folders."
+                        )
+                        st.download_button(
+                            "Download all individual report cards (ZIP)",
+                            data=zip_buffer.getvalue(),
+                            file_name=f"West_Side_High_Report_Cards_{term.replace(' ', '_')}.zip",
+                            mime="application/zip",
+                            type="primary",
+                            key="download_all_grade_zip"
+                        )
+                    except Exception as e:
+                        st.error(f"Could not generate the school report-card folders: {e}")
+
                 if st.button(f"Import {selected_sheet} and calculate report cards", type="primary",
                              disabled=(cw_weight + exam_weight != 100)):
                     data, subject_map, cw_max_detected, exam_max_detected, subject_count = import_west_side_log(
